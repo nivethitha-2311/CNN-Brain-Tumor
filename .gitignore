@@ -1,0 +1,8 @@
+/ Gliomma and Meningiomma Screen Record.mp4
+No Tumor and Pituitary Screen Record.mp4
+VR/
+venv/
+.venv/
+__pycache__/
+*.pyc
+.env
