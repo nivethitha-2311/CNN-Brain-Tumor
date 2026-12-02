@@ -1,52 +1,103 @@
-from flask import Flask,render_template,request
+
+from flask import Flask, render_template, request
 from tensorflow.keras.models import load_model
 from PIL import Image
 import numpy as np
 import os
 
 app = Flask(__name__)
-model = load_model('brain_tumor_cnn.keras')
 
-class_names = ['glioma','meningioma','no_tumor','pituitary']
+# Project folder path
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
-upload_folder = 'static/uploads'
-os.makedirs(upload_folder,exist_ok=True)
+# Load model only once
+model = load_model(
+    os.path.join(BASE_DIR, "brain_tumor_cnn.keras")
+)
 
-app.config['upload_folder']=upload_folder
+class_names = [
+    'glioma',
+    'meningioma',
+    'no_tumor',
+    'pituitary'
+]
 
-@app.route('/',methods=['GET','POST'])
+# Upload folder
+upload_folder = os.path.join(
+    BASE_DIR,
+    'static',
+    'uploads'
+)
+
+os.makedirs(upload_folder, exist_ok=True)
+
+app.config['upload_folder'] = upload_folder
+
+
+# Warm-up model during startup
+dummy_image = np.zeros(
+    (1, 128, 128, 3),
+    dtype=np.float32
+)
+
+model(dummy_image, training=False)
+
+
+@app.route('/', methods=['GET', 'POST'])
 def home():
-    prediction=None
-    image_path=None
+
+    prediction = None
+    image_path = None
+
     if request.method == 'POST':
-        file = request.files['image']
 
-        if file:
+        file = request.files.get('image')
+
+        if file and file.filename:
+
             filename = 'brain.jpg'
-            filepath = os.path.join(app.config['upload_folder'],filename)
+
+            filepath = os.path.join(
+                app.config['upload_folder'],
+                filename
+            )
+
+            # Save uploaded image for displaying in HTML
             file.save(filepath)
+
+            # Read and preprocess image
             img = Image.open(filepath)
+
             img = img.convert("RGB")
+
             img = img.resize((128, 128))
-            img = np.array(img,dtype=np.float32)
-            img = img.reshape(1, 128, 128, 3)
-            print("Image min:", img.min())
-            print("Image max:", img.max())
-            
-            result = model.predict(img, verbose=0)
 
-            print("Class names:", class_names)
-            print("Prediction probabilities:", result[0])
+            img = np.array(
+                img,
+                dtype=np.float32
+            )
 
-            predicted_index = np.argmax(result[0])
+            img = np.expand_dims(img, axis=0)
+
+            # Fast prediction
+            result = model(
+                img,
+                training=False
+            ).numpy()[0]
+
+            # Get predicted class
+            predicted_index = int(np.argmax(result))
+
             prediction = class_names[predicted_index]
 
-            print("Predicted index:", predicted_index)
-            print("Predicted type:", prediction)
+            image_path = filepath
 
-            image_path = filepath   
-    return render_template("index.html",prediction=prediction,image_path=image_path)
+    return render_template(
+        "index.html",
+        prediction=prediction,
+        image_path=image_path
+    )
 
-    
+
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(debug=False)

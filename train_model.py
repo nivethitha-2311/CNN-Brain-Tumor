@@ -1,6 +1,6 @@
 import tensorflow as tf
 from tensorflow.keras import Sequential
-from tensorflow.keras.layers import Conv2D, MaxPooling2D, Flatten, Dense, Dropout
+from tensorflow.keras.layers import Conv2D, MaxPooling2D, GlobalAveragePooling2D , Dense, Dropout
 
 train_data,val_data = tf.keras.utils.image_dataset_from_directory('Training',image_size = (128,128),batch_size=32,validation_split=0.2,subset='both',seed=123)
 
@@ -20,7 +20,7 @@ model = Sequential([tf.keras.layers.Rescaling(1./255),
     
     MaxPooling2D(2,2),
 
-    Flatten(),
+    GlobalAveragePooling2D(),
 
     Dense(128,activation='relu'),
 
