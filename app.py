@@ -1,9 +1,13 @@
+import os
+
+os.environ["TF_NUM_INTRAOP_THREADS"] = "1"
+os.environ["TF_NUM_INTEROP_THREADS"] = "1"
+os.environ["OMP_NUM_THREADS"] = "1"
 
 from flask import Flask, render_template, request
 from tensorflow.keras.models import load_model
 from PIL import Image
 import numpy as np
-import os
 
 app = Flask(__name__)
 
@@ -32,15 +36,6 @@ upload_folder = os.path.join(
 os.makedirs(upload_folder, exist_ok=True)
 
 app.config['upload_folder'] = upload_folder
-
-
-# Warm-up model during startup
-dummy_image = np.zeros(
-    (1, 128, 128, 3),
-    dtype=np.float32
-)
-
-model(dummy_image, training=False)
 
 
 @app.route('/', methods=['GET', 'POST'])
