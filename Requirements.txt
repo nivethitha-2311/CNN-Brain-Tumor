@@ -3,5 +3,3 @@ tensorflow
 Pillow
 numpy
 gunicorn
-pip install -r Requirements.txt
-gunicorn
