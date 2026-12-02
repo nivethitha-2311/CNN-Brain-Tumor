@@ -1,8 +1,22 @@
-/ Gliomma and Meningiomma Screen Record.mp4
-No Tumor and Pituitary Screen Record.mp4
+
+# Keep only required project files
+*
+
+# Allow required files
+!requirements.txt
+!train_model.py
+!brain_tumor_cnn.keras
+!app.py
+!.gitignore
+
+# Ignore folders and unnecessary files
+.vscode/
 VR/
 venv/
 .venv/
 __pycache__/
 *.pyc
 .env
+
+# Ignore video files
+*.mp4
